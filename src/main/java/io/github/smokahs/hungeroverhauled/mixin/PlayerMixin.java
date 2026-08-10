@@ -14,7 +14,7 @@ public abstract class PlayerMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean hungeroverhauled$peacefulRegen(GameRules rules, GameRules.Key<GameRules.BooleanValue> key) {
-        if (!Config.COMMON_SPEC.isLoaded()) {
+        if (!Config.COMMON_SPEC.isLoaded() || !Config.disablePeacefulRegen) {
             return rules.getBoolean(key);
         }
 

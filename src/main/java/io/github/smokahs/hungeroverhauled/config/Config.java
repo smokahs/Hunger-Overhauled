@@ -138,6 +138,7 @@ public final class Config {
     // health
     public static int minHungerToHeal;
     public static boolean disableFastRegen;
+    public static boolean disablePeacefulRegen;
     public static boolean foodRegensHealth;
     public static int foodHealDivider;
     public static int healthRegenRatePercentage;
@@ -284,6 +285,7 @@ public final class Config {
 
         minHungerToHeal = c.minHungerToHeal.get();
         disableFastRegen = c.disableFastRegen.get();
+        disablePeacefulRegen = c.disablePeacefulRegen.get();
         foodRegensHealth = c.foodRegensHealth.get();
         foodHealDivider = c.foodHealDivider.get();
         healthRegenRatePercentage = c.healthRegenRatePercentage.get();
@@ -419,6 +421,7 @@ public final class Config {
         // health
         final ForgeConfigSpec.IntValue minHungerToHeal;
         final ForgeConfigSpec.BooleanValue disableFastRegen;
+        final ForgeConfigSpec.BooleanValue disablePeacefulRegen;
         final ForgeConfigSpec.BooleanValue foodRegensHealth;
         final ForgeConfigSpec.IntValue foodHealDivider;
         final ForgeConfigSpec.IntValue healthRegenRatePercentage;
@@ -434,6 +437,7 @@ public final class Config {
 
         // gtnh
         final ForgeConfigSpec.BooleanValue setToNewHorizonsDefaults;
+        final ForgeConfigSpec.BooleanValue newHorizonsDefaultsWritten;
         final ForgeConfigSpec.BooleanValue explodeInhumaneKills;
         final ForgeConfigSpec.DoubleValue inhumaneKillChance;
         final ForgeConfigSpec.DoubleValue inhumaneKillExplosionPower;
@@ -726,6 +730,10 @@ public final class Config {
             disableFastRegen = preset(b
                     .comment("Disable the fast saturation-based regen added in vanilla 1.9 (1.7.10 era had no such thing)")
                     .define("disableFastRegen", false), true);
+            disablePeacefulRegen = b
+                    .comment("Disable the free health regen and hunger refill vanilla hands out on peaceful.",
+                            "Turn this off if you play peaceful and want vanilla healing back.")
+                    .define("disablePeacefulRegen", true);
             foodRegensHealth = b
                     .comment("Eating food regenerates health")
                     .define("foodRegensHealth", false);
@@ -774,8 +782,13 @@ public final class Config {
 
             b.comment("Settings borrowed from GregTech: New Horizons").push("GTNH");
             setToNewHorizonsDefaults = b
-                    .comment("Rewrites config values to gtnh defaults")
+                    .comment("Rewrites config values to gtnh defaults. Written once when you turn it on,",
+                            "so anything you edit afterwards stays edited.")
                     .define("setToNewHorizonsDefaults", false);
+            newHorizonsDefaultsWritten = b
+                    .comment("Internal bookkeeping, leave it alone. Tracks whether the gtnh values are already written,",
+                            "so a reload does not stomp your own edits.")
+                    .define("newHorizonsDefaultsWritten", false);
             explodeInhumaneKills = preset(b
                     .comment("Animals have a small chance to explode when not slaughtered humanely (with a knife!).",
                             "Anything in the #hungeroverhauled:humane_slaughter_tools tag counts as a knife,",

@@ -25,9 +25,22 @@ public final class NewHorizonsPreset {
         return option;
     }
 
-    // runs on every load and reload, so flipping the toggle takes hold right away and stays put
+    // runs on every load and reload, but only writes when the toggle flips, so later edits survive a restart
     public static void apply() {
-        if (!Config.COMMON_SPEC.isLoaded() || !Config.COMMON.setToNewHorizonsDefaults.get()) {
+        if (!Config.COMMON_SPEC.isLoaded()) {
+            return;
+        }
+
+        boolean wanted = Config.COMMON.setToNewHorizonsDefaults.get();
+
+        if (wanted == Config.COMMON.newHorizonsDefaultsWritten.get()) {
+            return;
+        }
+
+        if (!wanted) {
+            // toggled off, forget it so turning it back on writes the values again
+            Config.COMMON.newHorizonsDefaultsWritten.set(false);
+            Config.COMMON_SPEC.save();
             return;
         }
 
@@ -40,12 +53,13 @@ public final class NewHorizonsPreset {
             }
         });
 
+        // marked before the save so the reload it kicks off finds nothing left to do
+        Config.COMMON.newHorizonsDefaultsWritten.set(true);
+        Config.COMMON_SPEC.save();
+
         if (written.isEmpty()) {
             return;
         }
-
-        // one save covers everything set above
-        Config.COMMON_SPEC.save();
 
         Collections.sort(written);
         HungerOverhauled.LOGGER.info("New Horizons mode wrote {} option(s) into the config: {}",

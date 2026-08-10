@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.4
+1. Fixed the GTNH preset overwriting edits
+    - It rewrote every preset option on load and reload
+    - It writes once now
+2. Peaceful healing can be turned back on
+    - New `disablePeacefulRegen` option in the `health` section (default on)
+
 ## v2.3
 1. Updated Hunger/Health overlays to account for bubbles/armor bar
 
